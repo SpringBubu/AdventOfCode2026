@@ -19,5 +19,10 @@ pub fn run() {
     counts_vec.sort_by(|a, b| a.1.cmp(b.1).reverse());
 
     println!("Most common IDs are:\n#   ID   Count\n1. {:?}\n2. {:?}\n3. {:?}\n", counts_vec[0], counts_vec[1], counts_vec[2]);
-    println!("Product of three most frequent ids:\n{}", counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0);
+    println!("Product of three most frequent ids:\n{}\n", counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0);
+
+    counts_vec.reverse();
+
+    println!("Least common IDs are:\n#   ID   Count\n1. {:?}\n2. {:?}\n3. {:?}\n", counts_vec[0], counts_vec[1], counts_vec[2]);
+    println!("Product of three least frequent ids:\n{}\n", counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0);
 }
