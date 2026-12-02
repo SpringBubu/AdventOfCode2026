@@ -1,19 +1,132 @@
-pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let input = std::fs::read_to_string("./assets/instructions.txt")?;
+use std::collections::HashMap;
 
-    let order = "roygbv";
+const WAYPOINTS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
+pub fn run() {
+    let input = std::fs::read_to_string("./assets/instructions.txt").unwrap();
+
+    part_1(&input);
+    println!();
+    part_2(&input);
+}
+
+fn part_1(input: &str) {
     let mut distance = 0;
+    let mut current_index = 0;
 
-    for instruction in input.chars().enumerate() {
-        for waypoint in order.chars() {
-            if instruction.1 == waypoint {
+    for instruction in input.chars() {
+        for (i, _) in WAYPOINTS.iter().enumerate() {
+            if instruction == WAYPOINTS[current_index] {
+                distance = if i == 0 {
+                    distance + WAYPOINTS.len()
+                } else {
+                    distance + i
+                };
+
                 break;
             }
-            distance += 1;
+
+            current_index = (current_index + 1) % WAYPOINTS.len();
         }
     }
 
-    println!("Distance {}", distance);
+    println!("Distance: {}", distance);
+}
 
-    Ok(())
+fn part_2(input: &str) {
+    let mut distance = 0;
+    let mut target_waypoint_idx: usize = 0;
+    let mut curr_waypoint_idx = 0;
+
+    let mut counts: HashMap<char, u32> = HashMap::new();
+
+    input.chars().for_each(|w| {
+        if w != '\n' {
+            let frequency = counts.entry(w).or_insert(0);
+            *frequency += 1;
+        }
+    });
+
+    let mut remaining_waypoints: Vec<char> = counts.keys().copied().collect();
+
+    while !remaining_waypoints.is_empty() {
+        let mut current_waypoint = WAYPOINTS[curr_waypoint_idx];
+        print!("@{} ", current_waypoint);
+
+        if !remaining_waypoints.contains(&current_waypoint) {
+            loop {
+                let next_waypoint = WAYPOINTS[target_waypoint_idx];
+
+                if remaining_waypoints.contains(&next_waypoint) {
+                    current_waypoint = next_waypoint;
+                    print!("-> {} ", current_waypoint);
+                    break;
+                }
+
+                if remaining_waypoints.is_empty() {
+                    break;
+                };
+
+                target_waypoint_idx = target_waypoint_idx
+                    .wrapping_sub(1)
+                    .clamp(0, WAYPOINTS.len() - 1);
+            }
+        }
+
+        while counts[&current_waypoint] > 0 {
+            let add;
+
+            if curr_waypoint_idx == target_waypoint_idx {
+                add = WAYPOINTS.len();
+            } else {
+                add = target_waypoint_idx.wrapping_sub(curr_waypoint_idx).clamp(0, WAYPOINTS.len() - 1);
+                curr_waypoint_idx = target_waypoint_idx;
+            };
+
+            distance += add;
+
+            print!("+{} ", add);
+
+            let frequency = counts.entry(current_waypoint).or_insert(0);
+            *frequency -= 1;
+        }
+
+        remaining_waypoints.retain(|w| *w != current_waypoint);
+
+        target_waypoint_idx = target_waypoint_idx
+            .wrapping_sub(1)
+            .clamp(0, WAYPOINTS.len() - 1);
+
+        println!("\ntwpi {}, remain {:?}", target_waypoint_idx, remaining_waypoints);
+
+        //     if !counts.contains_key(&current_waypoint)
+        //         || !remaining_waypoints.contains(&current_waypoint)
+        //     {
+        //         target_waypoint_idx = (target_waypoint_idx + 1) % WAYPOINTS.len();
+        //         print!("{} ", target_waypoint_idx);
+        //         print!("-> ");
+        //         continue;
+        //     }
+        //
+        //     if counts[&current_waypoint] > 0 {
+        //         let add = if target_waypoint_idx == 0 {
+        //             WAYPOINTS.len()
+        //         } else {
+        //             target_waypoint_idx
+        //         };
+        //         distance += add;
+        //         print!("+{} ", add);
+        //
+        //         let frequency = counts.entry(current_waypoint).or_insert(0);
+        //         *frequency -= 1;
+        //     } else {
+        //         remaining_waypoints.retain(|w| *w != current_waypoint);
+        //
+        //         print!("oh-oh ran out, new: {} ", target_waypoint_idx);
+        //     }
+        //
+        //     println!("{:?} {}", remaining_waypoints, current_waypoint);
+    }
+
+    println!("Distance rearranged: {}", distance);
 }
