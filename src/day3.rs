@@ -5,6 +5,8 @@ pub fn run() {
 
     part1(&input);
     part2(&input);
+
+    println!();
 }
 
 fn part1(input: &str) {
@@ -57,37 +59,31 @@ fn part2(input: &str) {
         }
     }
 
-    for &(x_0, y_0) in trees.iter() {
-        for &(x_1, y_1) in trees.iter() {
-            if (x_0, y_0) == (x_1, y_1) {
+    for &p_0 in trees.iter() {
+        for &p_1 in trees.iter() {
+            if p_0 == p_1 {
                 continue;
             }
+
+            let (x_0, y_0) = p_0;
+            let (x_1, y_1) = p_1;
 
             let dx = x_1 - x_0;
             let dy = y_1 - y_0;
 
-            let x_2 = x_1 - dy;
-            let y_2 = y_1 + dx;
+            let p_2 = (x_1 - dy, y_1 + dx);
+            let p_3 = (x_0 - dy, y_0 + dx);
 
-            if !trees.contains(&(x_2, y_2)) {
-                continue;
+            if (trees.contains(&p_2) && trees.contains(&p_3))
+                && (p_0 <= p_1 && p_0 <= p_2 && p_0 <= p_3)
+            {
+                square_count += 1;
             }
-
-            let x_3 = x_0 - dy;
-            let y_3 = y_0 + dx;
-
-            if !trees.contains(&(x_3, y_3)) {
-                continue;
-            }
-
-            square_count += 1;
         }
     }
 
-    square_count /= 4;
-
     println!(
-        "There are {} squares on the map, considering rotation",
+        "There are {} squares on the map, considering rotation.",
         square_count
     );
 }

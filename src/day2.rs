@@ -7,6 +7,8 @@ pub fn run() {
 
     part_1(&input);
     part_2(&input);
+
+    println!();
 }
 
 fn part_1(input: &str) {
