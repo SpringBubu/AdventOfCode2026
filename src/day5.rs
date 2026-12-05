@@ -20,9 +20,13 @@ pub fn run() {
     let mut numbers: HashSet<u32> = HashSet::new();
 
     for &(first, second, third) in combinations.iter() {
-        let res1= match_button_press(first, 0);
+        let res1 = match_button_press(first, 0);
         let res2 = match_button_press(second, res1);
         let result = match_button_press(third, res2);
+
+        println!("{}: {}", res1, first);
+        println!("{}: {}{}", res2, first, second);
+        println!("{}: {}{}{}", result, first, second, third);
 
         numbers.insert(result);
     }
@@ -31,7 +35,6 @@ pub fn run() {
     numbers.iter().for_each(|n| sum += n);
 
     dbg!(sum);
-    // 20343 is too low
 }
 
 fn get_digit(str: &str, index: usize) -> u32 {
@@ -80,6 +83,11 @@ fn match_button_press(button_press: &str, mut number: u32) -> u32 {
                     let mut replaced = 0;
 
                     let mut position = 0;
+
+                    if number == 0 {
+                        number = if from == 0 { to } else { 0 };
+                        return number;
+                    }
 
                     while num > 0 {
                         let digit = num % 10;
